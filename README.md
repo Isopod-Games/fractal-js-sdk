@@ -1,5 +1,10 @@
 # Fractal Analytics SDK for JavaScript
 
+> **This repository is a mirror.** It is generated from Fractal's monorepo,
+> which is where development happens. Edits made here are overwritten by the
+> next sync, and pull requests cannot be merged directly — please open an
+> issue describing the change instead.
+
 A production-ready analytics SDK for tracking events in web applications and browser-based games. Zero dependencies, optimized for performance with pre-allocated buffers and automatic batching.
 
 > **1.1.0 brings this SDK to parity with the Godot and LÖVE ports:** crash
