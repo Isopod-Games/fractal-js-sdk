@@ -1,7 +1,7 @@
 {
   "name": "@fractal/analytics",
   "version": "1.1.0",
-  "description": "Production-ready analytics SDK for web applications and browser-based games",
+  "description": "Fractal SDK for JavaScript: analytics, error tracking, and live translations for browser games",
   "main": "src/fractal-analytics.js",
   "module": "src/fractal-analytics.js",
   "type": "module",
@@ -25,7 +25,7 @@
     "batch",
     "offline-first"
   ],
-  "author": "Fractal Analytics",
+  "author": "Isopod Games",
   "license": "MIT",
   "repository": {
     "type": "git",

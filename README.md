@@ -1,11 +1,18 @@
-# Fractal Analytics SDK for JavaScript
+# Fractal SDK for JavaScript
 
 > **This repository is a mirror.** It is generated from Fractal's monorepo,
 > which is where development happens. Edits made here are overwritten by the
 > next sync, and pull requests cannot be merged directly — please open an
 > issue describing the change instead.
 
-A production-ready analytics SDK for tracking events in web applications and browser-based games. Zero dependencies, optimized for performance with pre-allocated buffers and automatic batching.
+Connects your web or browser game to [Fractal](https://github.com/Isopod-Games).
+
+Fractal is a platform for game developers. This SDK gives you analytics, error
+tracking, and live translations. It has no dependencies, and it batches events
+for you.
+
+Fractal does more than what this SDK covers. Playtesting, alerts, CRM, and asset
+tracking all live in the dashboard.
 
 > **1.1.0 brings this SDK to parity with the Godot and LÖVE ports:** crash
 > layers 1–3, translations sync, and a `Fractal` facade. The existing
@@ -16,9 +23,8 @@ A production-ready analytics SDK for tracking events in web applications and bro
 - **Zero Dependencies**: Pure JavaScript, works in any modern browser
 - **Crash capture**: unhandled errors replayed on the next load, plus a
   heartbeat session marker that catches tab kills and browser crashes
-  `window.onerror` cannot see — see [docs/ERRORS.md](docs/ERRORS.md)
-- **Live translations**: ETag-cached sync with offline fallback — see
-  [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)
+  `window.onerror` cannot see. See [docs/ERRORS.md](docs/ERRORS.md)
+- **Live translations**: ETag-cached sync with offline fallback. See [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)
 - **High Performance**: Pre-allocated circular buffer, zero GC pressure during tracking
 - **Automatic Batching**: Events batched for efficient network usage (time-based and size-based)
 - **Offline Support**: Events persist to localStorage and retry on reconnection
@@ -359,9 +365,9 @@ npm test
 ```
 
 48 tests. 14 of them are integration tests that start a real HTTP server and
-assert the actual bytes the SDK puts on the wire — batch shape, `sdk_version`,
+assert the actual bytes the SDK puts on the wire, batch shape, `sdk_version`,
 the `/v1/errors` envelope, `AbnormalShutdown` replay, the 402 gate, and ETag
-handling — rather than stubbing `fetch`.
+handling, rather than stubbing `fetch`.
 
 ## Prod smoke test
 
