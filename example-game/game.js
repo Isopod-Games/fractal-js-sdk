@@ -1,4 +1,4 @@
-// Sample game logic — pure state, no DOM, so the integration tests can drive
+// Sample game logic, pure state, no DOM, so the integration tests can drive
 // it headlessly. Mirrors sdks/love2d/game/state.lua so the two SDKs stay
 // directly comparable, down to the analytics event names.
 

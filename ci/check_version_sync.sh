@@ -30,6 +30,6 @@ CHANGELOG="$(sed -n 's/^## \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' CHA
 
 BODY="$(awk '/^## /{n++} n==1 && !/^## /' CHANGELOG.md | sed '/^[[:space:]]*$/d')"
 [ "$BODY" != "_Release notes pending._" ] \
-  || fail "CHANGELOG.md newest entry ($VERSION) still has the pending stub — write real notes"
+  || fail "CHANGELOG.md newest entry ($VERSION) still has the pending stub, write real notes"
 
 echo "check_version_sync: OK (VERSION=$VERSION)"

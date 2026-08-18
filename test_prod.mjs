@@ -8,7 +8,7 @@ import { FractalAnalytics } from './src/fractal-analytics.js';
 // Optional:
 //   FRACTAL_COLLECTOR  defaults to https://collector.getfractal.dev
 //
-// The key is read from the environment, never hardcoded — this file points at
+// The key is read from the environment, never hardcoded, this file points at
 // the production collector, and a committed key is a live credential. The
 // Godot SDK's test_prod.gd has always taken it this way.
 const PROJECT_API_KEY = process.env.FRACTAL_API_KEY;

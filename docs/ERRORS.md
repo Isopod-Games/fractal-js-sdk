@@ -29,11 +29,11 @@ Fractal.errors.captureError(new Error('item missing'), {
 Fractal.errors.captureMessage('reached the boss', 'info');
 ```
 
-## Layer 2 — why a heartbeat
+## Layer 2, why a heartbeat
 
 `window.onerror` only sees errors the page lives through. It cannot see the tab
 being killed, the browser being force quit, or the renderer running out of
-memory — the page simply stops existing, and no handler runs.
+memory, the page simply stops existing, and no handler runs.
 
 So the SDK writes `fractal:session` with `clean: false` on init, refreshes it
 every 10 seconds with the current breadcrumbs, user and tags, and sets
@@ -44,7 +44,7 @@ session's context.
 If both a crash report and an unclean marker are present, the crash report
 wins: it carries more detail.
 
-## Layer 3 — write before send
+## Layer 3, write before send
 
 Every error is written to `fractal:errors_queue` **before** the POST and
 cleared only on a 2xx. A tab that dies mid-submission therefore loses nothing;
@@ -56,8 +56,8 @@ The queue caps at 100 entries and drops the oldest first.
 
 The browser is the one platform where persistence fails for reasons unrelated
 to the SDK: Safari private mode throws on write, users disable storage, and
-quota is finite. Every storage call is total — it returns `false` or `null`
-rather than throwing into game code — but it is never silent: a failure is
+quota is finite. Every storage call is total, it returns `false` or `null`
+rather than throwing into game code, but it is never silent: a failure is
 logged. Corrupt JSON is discarded and removed so it cannot wedge every later
 load.
 

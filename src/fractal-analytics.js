@@ -64,7 +64,7 @@ export class FractalAnalytics {
     this.errorBuffer = [];
     this.isFlushingErrors = false;
     // Set permanently once the collector returns 402 (plan lacks error_tracking).
-    // Stops all further captures/flushes for the rest of the session — no retry
+    // Stops all further captures/flushes for the rest of the session, no retry
     // storm against a gate that won't lift until the developer upgrades.
     this._errorTrackingGated = false;
     this.breadcrumbs = [];
@@ -345,7 +345,7 @@ export class FractalAnalytics {
   }
 
   // Every outbound payload carries sdk_version. CRASH_PROTOCOL.md is explicit
-  // that the key is never omitted — an SDK predating the field sends "".
+  // that the key is never omitted, an SDK predating the field sends "".
   _baseContext() {
     return {
       player_id: this.playerId,
@@ -666,7 +666,7 @@ export class FractalAnalytics {
         });
         this.errorBuffer = [];
       } catch (_e) {
-        // keepalive fetch failed; errors lost at unload — best effort
+        // keepalive fetch failed; errors lost at unload, best effort
       }
     }
   }
@@ -802,7 +802,7 @@ export class FractalAnalytics {
   }
 
   // Attempts to read the GPU renderer string via WebGL. Returning '' for an unavailable
-  // or blocked WebGL context is intentional — it signals "unknown hardware", not an error.
+  // or blocked WebGL context is intentional, it signals "unknown hardware", not an error.
   _detectGPU() {
     if (this._cachedGPU !== undefined) return this._cachedGPU;
     try {
@@ -816,7 +816,7 @@ export class FractalAnalytics {
         }
       }
     } catch (_e) {
-      // WebGL unavailable or blocked — GPU model is unknown
+      // WebGL unavailable or blocked, GPU model is unknown
     }
     this._cachedGPU = '';
     return this._cachedGPU;
@@ -909,7 +909,7 @@ export class FractalAnalytics {
       });
 
       if (response.status === 402) {
-        console.error('[Fractal] Error tracking is not included in your plan — errors are NOT being recorded. Upgrade to enable.');
+        console.error('[Fractal] Error tracking is not included in your plan, errors are NOT being recorded. Upgrade to enable.');
         this._errorTrackingGated = true;
         this.isFlushingErrors = false;
         return;

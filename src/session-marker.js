@@ -1,7 +1,7 @@
 // Layer 2 of CRASH_PROTOCOL.md: the heartbeat session marker.
 //
 // Layer 1 (window.onerror) only sees errors the page lives through. It cannot
-// see a tab kill, an OOM kill, a browser crash, or a force quit — the page
+// see a tab kill, an OOM kill, a browser crash, or a force quit, the page
 // simply stops existing. Layer 2 changes the question from "did the dying page
 // tell us?" to "did the next load find a marker that was never cleaned up?".
 //

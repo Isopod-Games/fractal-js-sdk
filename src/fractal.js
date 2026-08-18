@@ -1,4 +1,4 @@
-// The Fractal facade — the same shape as the Godot and LÖVE ports.
+// The Fractal facade, the same shape as the Godot and LÖVE ports.
 //
 //   import Fractal from '@fractal/analytics/src/fractal.js';
 //
@@ -12,7 +12,7 @@
 // already calling analytics.init(...) needs no changes.
 //
 // A disabled subsystem is a table of no-ops rather than null, so call sites
-// never need a guard — the same contract the other SDKs give.
+// never need a guard, the same contract the other SDKs give.
 
 import { FractalAnalytics } from './fractal-analytics.js';
 import { Translations } from './translations.js';

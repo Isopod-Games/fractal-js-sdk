@@ -1,7 +1,7 @@
 // Integration tests: the SDK and the sample game driven against a real HTTP
 // server, asserting the actual bytes on the wire.
 //
-// The unit tests stub fetch. These do not — they start a node server, let the
+// The unit tests stub fetch. These do not, they start a node server, let the
 // SDK POST to it, and check the payloads against CRASH_PROTOCOL.md and the
 // collector's Batch/Context/Event structs. That is the difference between
 // "the code runs" and "the code speaks the protocol".

@@ -1,4 +1,4 @@
-// Live translations sync — the customer-facing localization product, pulling
+// Live translations sync, the customer-facing localization product, pulling
 // approved strings for their game at runtime.
 //
 // Mirrors the Godot and LÖVE ports: fetch per locale with an ETag, cache the

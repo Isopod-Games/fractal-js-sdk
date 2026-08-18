@@ -41,7 +41,7 @@ describe('FractalAnalytics', () => {
 
       analytics._flushErrors();
       // Advance by 0ms to flush pending microtasks (fetch rejection) without
-      // firing the 100ms retry timer — keeps isFlushingErrors=true.
+      // firing the 100ms retry timer, keeps isFlushingErrors=true.
       await vi.advanceTimersByTimeAsync(0);
 
       // isFlushingErrors should still be true during retry window
@@ -69,7 +69,7 @@ describe('FractalAnalytics', () => {
       expect(analytics.isFlushingErrors).toBe(false);
       expect(errorSpy).toHaveBeenCalledTimes(1);
 
-      // Further captures must not POST again — the gate is permanent for the session.
+      // Further captures must not POST again, the gate is permanent for the session.
       analytics.captureError(new Error('second gated error'));
       await vi.advanceTimersByTimeAsync(0);
       expect(fetch).toHaveBeenCalledTimes(1);
@@ -167,7 +167,7 @@ describe('FractalAnalytics', () => {
     it('returns empty string for gpu_model when WebGL is unavailable', () => {
       analytics.init({ apiKey: 'k', endpoint: 'http://test/v1/batch' });
       analytics._cachedGPU = undefined;
-      // jsdom has no WebGL support — _detectGPU should return ''
+      // jsdom has no WebGL support, _detectGPU should return ''
       expect(analytics._collectEnvironment().gpu_model).toBe('');
     });
 

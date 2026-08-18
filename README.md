@@ -15,7 +15,7 @@ Fractal does more than what this SDK covers. Playtesting, alerts, CRM, and asset
 tracking all live in the dashboard.
 
 > **1.1.0 brings this SDK to parity with the Godot and LÖVE ports:** crash
-> layers 1–3, translations sync, and a `Fractal` facade. The existing
+> layers 1-3, translations sync, and a `Fractal` facade. The existing
 > `analytics.init(...)` API is unchanged. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features

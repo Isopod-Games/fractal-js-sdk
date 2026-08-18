@@ -3,7 +3,7 @@
 // The browser is the one platform where persistence can fail for reasons that
 // have nothing to do with the SDK: Safari private mode throws on write, users
 // disable storage, and quota is finite. Every call here is therefore
-// total — it reports failure rather than throwing into game code — but it
+// total, it reports failure rather than throwing into game code, but it
 // never fails *silently*: the caller gets false/null and logs it.
 //
 // Keys match CRASH_PROTOCOL.md: fractal:session, fractal:errors_queue,

@@ -1,4 +1,4 @@
-# Changelog — Fractal SDK for JavaScript
+# Changelog. Fractal SDK for JavaScript
 
 ## 1.1.0
 
@@ -7,15 +7,15 @@ Brings the JavaScript SDK up to parity with the Godot and LÖVE ports.
 - **Protocol compliance.** Every outbound payload now carries `sdk_version`,
   which `CRASH_PROTOCOL.md` requires and says must never be omitted. It was
   absent from all three payload contexts.
-- **Layer 1** — an unhandled error is persisted to `fractal:crash_report` and
+- **Layer 1**: an unhandled error is persisted to `fractal:crash_report` and
   replayed as `UnhandledCrash` on the next load.
-- **Layer 2** — a heartbeat session marker at `fractal:session` catches what
+- **Layer 2**: a heartbeat session marker at `fractal:session` catches what
   `window.onerror` cannot see: a tab kill, an OOM kill, a browser crash, a
   force quit. The next load reports it as `AbnormalShutdown` with the dead
   session's breadcrumbs, user and tags.
-- **Layer 3** — errors are written to `fractal:errors_queue` before the POST
+- **Layer 3**: errors are written to `fractal:errors_queue` before the POST
   and cleared only on a 2xx, capped at 100 with FIFO drop.
-- **Translations sync** — per-locale fetch with ETag caching and 304 handling,
+- **Translations sync**: per-locale fetch with ETag caching and 304 handling,
   a `tr()` runtime with `%{name}` interpolation and one/other plurals, and
   cache-then-bundled fallback so an offline player still sees translated text.
 - **A `Fractal` facade** exposing `analytics`, `errors` and `translations`,
@@ -31,7 +31,7 @@ Brings the JavaScript SDK up to parity with the Godot and LÖVE ports.
 
 `test_prod.mjs` had a live production API key hardcoded on line 3. It now
 reads `FRACTAL_API_KEY` from the environment and exits if it is absent. **That
-key must be rotated** — removing it from the file does not revoke it.
+key must be rotated**: removing it from the file does not revoke it.
 
 ## 1.0.1
 

@@ -19,7 +19,7 @@ Fractal.translations.setLocale('es');
 Fractal.translations.tr('hud.score', { score: 1200 });
 ```
 
-`tr` interpolates `%{name}` placeholders — the same spelling the Godot and LÖVE
+`tr` interpolates `%{name}` placeholders, the same spelling the Godot and LÖVE
 ports use, so a string written for one works in another. An unknown placeholder
 is left visible rather than blanked, so a missing variable is obvious on screen.
 
@@ -41,7 +41,7 @@ which covers English-style plurals without a CLDR table.
    resort.
 
 If a `304` arrives with no cache behind it, the stored `ETag` is cleared so the
-next sync is a full fetch — otherwise it would `304` forever against nothing.
+next sync is a full fetch, otherwise it would `304` forever against nothing.
 
 ## The request
 
