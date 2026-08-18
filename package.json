@@ -1,0 +1,50 @@
+{
+  "name": "@fractal/analytics",
+  "version": "1.0.1",
+  "description": "Production-ready analytics SDK for web applications and browser-based games",
+  "main": "src/fractal-analytics.js",
+  "module": "src/fractal-analytics.js",
+  "type": "module",
+  "exports": {
+    ".": "./src/fractal-analytics.js"
+  },
+  "files": [
+    "src/fractal-analytics.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "analytics",
+    "fractal",
+    "tracking",
+    "events",
+    "telemetry",
+    "game-analytics",
+    "web-analytics",
+    "performance",
+    "batch",
+    "offline-first"
+  ],
+  "author": "Fractal Analytics",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jmperez127/fractal.git",
+    "directory": "sdks/javascript"
+  },
+  "bugs": {
+    "url": "https://github.com/jmperez127/fractal/issues"
+  },
+  "homepage": "https://github.com/jmperez127/fractal/tree/main/sdks/javascript#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10",
+    "jsdom": "^28.0.0"
+  }
+}

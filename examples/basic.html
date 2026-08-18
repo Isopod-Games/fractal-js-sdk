@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Analytics - Basic Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 8px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .controls {
+      margin: 30px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    #log {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+    .log-entry {
+      margin: 4px 0;
+      padding: 4px;
+    }
+    .log-track {
+      color: #4ec9b0;
+    }
+    .log-flush {
+      color: #ce9178;
+    }
+    .log-init {
+      color: #dcdcaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Fractal Analytics - Basic Example</h1>
+  <p>
+    This example demonstrates the basic usage of the Fractal Analytics JavaScript SDK.
+    Open your browser's developer console and network tab to see the events being tracked and sent.
+  </p>
+
+  <div class="controls">
+    <h3>Initialize Analytics</h3>
+    <button onclick="initAnalytics()">Initialize SDK</button>
+
+    <h3>Track Events</h3>
+    <button onclick="trackPageView()">Track Page View</button>
+    <button onclick="trackButtonClick()">Track Button Click</button>
+    <button onclick="trackCustomEvent()">Track Custom Event</button>
+
+    <h3>Advanced</h3>
+    <button onclick="trackMany()">Track 50 Events (Test Batching)</button>
+    <button onclick="flushNow()">Flush Now</button>
+    <button onclick="shutdownAnalytics()">Shutdown</button>
+  </div>
+
+  <h3>Console Output:</h3>
+  <div id="log"></div>
+
+  <script type="module">
+    // Import the SDK (adjust path as needed)
+    import { analytics } from '../src/fractal-analytics.js';
+
+    // Make analytics available globally for button handlers
+    window.analytics = analytics;
+
+    // Logging helper
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(message);
+    }
+
+    window.log = log;
+
+    // Initialize analytics
+    window.initAnalytics = function() {
+      try {
+        analytics.init({
+          apiKey: 'your-api-key-here', // Replace with your API key
+          endpoint: 'https://collector.example.com/v1/batch', // Replace with your endpoint
+          debug: true,
+          bufferSize: 100,
+          batchSize: 10, // Small batch size for demo
+          flushIntervalMs: 30000 // 30 seconds
+        });
+        log('Analytics initialized!', 'init');
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    // Track page view
+    window.trackPageView = function() {
+      analytics.track('page_view', {
+        page: window.location.pathname,
+        referrer: document.referrer,
+        title: document.title
+      });
+      log('Tracked: page_view', 'track');
+    };
+
+    // Track button click
+    window.trackButtonClick = function() {
+      analytics.track('button_click', {
+        button_id: 'demo_button',
+        location: 'controls',
+        timestamp: Date.now()
+      });
+      log('Tracked: button_click', 'track');
+    };
+
+    // Track custom event
+    window.trackCustomEvent = function() {
+      analytics.track('custom_event', {
+        category: 'demo',
+        action: 'test',
+        value: Math.floor(Math.random() * 100),
+        metadata: {
+          browser: navigator.userAgent,
+          screen: `${window.screen.width}x${window.screen.height}`
+        }
+      });
+      log('Tracked: custom_event', 'track');
+    };
+
+    // Track many events
+    window.trackMany = function() {
+      for (let i = 0; i < 50; i++) {
+        analytics.track('bulk_event', {
+          index: i,
+          timestamp: Date.now()
+        });
+      }
+      log('Tracked: 50 bulk_event events', 'track');
+      log('(Should trigger automatic flush at 10 events due to batchSize)', 'info');
+    };
+
+    // Flush
+    window.flushNow = async function() {
+      await analytics.flush();
+      log('Manually flushed pending events', 'flush');
+    };
+
+    // Shutdown
+    window.shutdownAnalytics = function() {
+      analytics.shutdown();
+      log('Analytics shut down', 'init');
+    };
+
+    // Auto-initialize on page load
+    log('Page loaded. Click "Initialize SDK" to get started.', 'init');
+  </script>
+</body>
+</html>

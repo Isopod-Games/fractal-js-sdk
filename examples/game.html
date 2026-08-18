@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Analytics - Game Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      color: #00ff88;
+      text-align: center;
+    }
+    .game-area {
+      background: #2a2a2a;
+      border: 2px solid #00ff88;
+      border-radius: 8px;
+      padding: 30px;
+      margin: 20px 0;
+      min-height: 300px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: #333;
+      padding: 15px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .stat-label {
+      color: #888;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #00ff88;
+    }
+    button {
+      background: #00ff88;
+      color: #1a1a1a;
+      border: none;
+      padding: 12px 24px;
+      margin: 8px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #00cc6a;
+    }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+    .controls {
+      text-align: center;
+      margin: 20px 0;
+    }
+    #events-log {
+      background: #1e1e1e;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+    }
+    .event-entry {
+      padding: 2px 0;
+      color: #888;
+    }
+    .event-type {
+      color: #00ff88;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Browser Game - Analytics Example</h1>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Level</div>
+        <div class="stat-value" id="level">1</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Score</div>
+        <div class="stat-value" id="score">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Enemies Killed</div>
+        <div class="stat-value" id="kills">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Time Played</div>
+        <div class="stat-value" id="time">0s</div>
+      </div>
+    </div>
+
+    <div class="game-area">
+      <h2>Game Actions</h2>
+      <div class="controls">
+        <button onclick="startGame()" id="start-btn">Start Game</button>
+        <button onclick="killEnemy()" id="kill-btn" disabled>Kill Enemy</button>
+        <button onclick="collectItem()" id="item-btn" disabled>Collect Item</button>
+        <button onclick="levelUp()" id="level-btn" disabled>Level Up</button>
+        <button onclick="playerDeath()" id="death-btn" disabled>Player Death</button>
+      </div>
+
+      <h3>Recent Events</h3>
+      <div id="events-log"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { analytics } from '../src/fractal-analytics.js';
+
+    // Game state
+    let gameState = {
+      level: 1,
+      score: 0,
+      kills: 0,
+      startTime: null,
+      playing: false
+    };
+
+    let timeInterval = null;
+
+    // Initialize analytics with game-specific sampling
+    analytics.init({
+      apiKey: 'your-api-key-here', // Replace with your API key
+      endpoint: 'https://collector.example.com/v1/batch', // Replace with your endpoint
+      debug: true,
+      samplingRates: {
+        // Critical events: always track
+        'game_start': 100,
+        'game_end': 100,
+        'level_up': 100,
+        'player_death': 100,
+
+        // Moderate events: track half
+        'enemy_kill': 50,
+        'item_collect': 50,
+
+        // High-frequency events: sample heavily
+        'position_update': 10,
+        'frame_render': 1
+      }
+    });
+
+    // Logging
+    function logEvent(eventType, data) {
+      const log = document.getElementById('events-log');
+      const entry = document.createElement('div');
+      entry.className = 'event-entry';
+      entry.innerHTML = `<span class="event-type">${eventType}</span>: ${JSON.stringify(data)}`;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+
+      // Keep only last 20 entries
+      while (log.children.length > 20) {
+        log.removeChild(log.firstChild);
+      }
+    }
+
+    // Game functions
+    window.startGame = function() {
+      gameState = {
+        level: 1,
+        score: 0,
+        kills: 0,
+        startTime: Date.now(),
+        playing: true
+      };
+
+      updateUI();
+      enableButtons();
+
+      // Track game start
+      analytics.track('game_start', {
+        timestamp: Date.now(),
+        platform: 'web'
+      });
+      logEvent('game_start', {});
+
+      // Start time counter
+      timeInterval = setInterval(updateTime, 1000);
+    };
+
+    window.killEnemy = function() {
+      if (!gameState.playing) return;
+
+      gameState.kills++;
+      gameState.score += 100;
+
+      analytics.track('enemy_kill', {
+        enemy_type: ['goblin', 'orc', 'dragon'][Math.floor(Math.random() * 3)],
+        level: gameState.level,
+        weapon: 'sword',
+        damage: Math.floor(Math.random() * 50) + 50
+      });
+      logEvent('enemy_kill', { score: gameState.score });
+
+      updateUI();
+    };
+
+    window.collectItem = function() {
+      if (!gameState.playing) return;
+
+      gameState.score += 50;
+
+      analytics.track('item_collect', {
+        item_type: ['health_potion', 'gold', 'armor'][Math.floor(Math.random() * 3)],
+        level: gameState.level,
+        rarity: 'common'
+      });
+      logEvent('item_collect', { score: gameState.score });
+
+      updateUI();
+    };
+
+    window.levelUp = function() {
+      if (!gameState.playing) return;
+
+      gameState.level++;
+      gameState.score += 500;
+
+      analytics.track('level_up', {
+        old_level: gameState.level - 1,
+        new_level: gameState.level,
+        time_taken: Math.floor((Date.now() - gameState.startTime) / 1000)
+      });
+      logEvent('level_up', { level: gameState.level });
+
+      updateUI();
+    };
+
+    window.playerDeath = function() {
+      if (!gameState.playing) return;
+
+      const sessionDuration = Math.floor((Date.now() - gameState.startTime) / 1000);
+
+      analytics.track('player_death', {
+        level: gameState.level,
+        score: gameState.score,
+        kills: gameState.kills,
+        session_duration: sessionDuration
+      });
+
+      analytics.track('game_end', {
+        reason: 'death',
+        final_score: gameState.score,
+        final_level: gameState.level,
+        session_duration: sessionDuration,
+        total_kills: gameState.kills
+      });
+
+      logEvent('player_death', { score: gameState.score });
+      logEvent('game_end', { duration: sessionDuration });
+
+      gameState.playing = false;
+      clearInterval(timeInterval);
+      disableButtons();
+
+      // Flush events immediately
+      analytics.flush();
+    };
+
+    function updateUI() {
+      document.getElementById('level').textContent = gameState.level;
+      document.getElementById('score').textContent = gameState.score;
+      document.getElementById('kills').textContent = gameState.kills;
+    }
+
+    function updateTime() {
+      if (!gameState.playing) return;
+      const seconds = Math.floor((Date.now() - gameState.startTime) / 1000);
+      document.getElementById('time').textContent = `${seconds}s`;
+    }
+
+    function enableButtons() {
+      document.getElementById('start-btn').disabled = true;
+      document.getElementById('kill-btn').disabled = false;
+      document.getElementById('item-btn').disabled = false;
+      document.getElementById('level-btn').disabled = false;
+      document.getElementById('death-btn').disabled = false;
+    }
+
+    function disableButtons() {
+      document.getElementById('start-btn').disabled = false;
+      document.getElementById('kill-btn').disabled = true;
+      document.getElementById('item-btn').disabled = true;
+      document.getElementById('level-btn').disabled = true;
+      document.getElementById('death-btn').disabled = true;
+    }
+
+    // Auto-track session start
+    analytics.track('session_start', {
+      platform: 'web',
+      user_agent: navigator.userAgent
+    });
+    logEvent('session_start', {});
+
+    // Track page unload
+    window.addEventListener('beforeunload', () => {
+      if (gameState.playing) {
+        const sessionDuration = Math.floor((Date.now() - gameState.startTime) / 1000);
+        analytics.track('game_end', {
+          reason: 'page_close',
+          final_score: gameState.score,
+          final_level: gameState.level,
+          session_duration: sessionDuration,
+          total_kills: gameState.kills
+        });
+      }
+    });
+  </script>
+</body>
+</html>
