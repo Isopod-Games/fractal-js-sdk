@@ -2,9 +2,18 @@
 
 A production-ready analytics SDK for tracking events in web applications and browser-based games. Zero dependencies, optimized for performance with pre-allocated buffers and automatic batching.
 
+> **1.1.0 brings this SDK to parity with the Godot and LÖVE ports:** crash
+> layers 1–3, translations sync, and a `Fractal` facade. The existing
+> `analytics.init(...)` API is unchanged. See [CHANGELOG.md](CHANGELOG.md).
+
 ## Features
 
 - **Zero Dependencies**: Pure JavaScript, works in any modern browser
+- **Crash capture**: unhandled errors replayed on the next load, plus a
+  heartbeat session marker that catches tab kills and browser crashes
+  `window.onerror` cannot see — see [docs/ERRORS.md](docs/ERRORS.md)
+- **Live translations**: ETag-cached sync with offline fallback — see
+  [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)
 - **High Performance**: Pre-allocated circular buffer, zero GC pressure during tracking
 - **Automatic Batching**: Events batched for efficient network usage (time-based and size-based)
 - **Offline Support**: Events persist to localStorage and retry on reconnection
@@ -306,3 +315,53 @@ See the [main Fractal repository](https://github.com/jmperez127/fractal) for con
 - Documentation: https://fractal-analytics.dev/docs
 - Issues: https://github.com/jmperez127/fractal/issues
 - Discord: https://discord.gg/fractal-analytics
+
+
+## The `Fractal` facade
+
+Matching the Godot and LÖVE ports:
+
+```js
+import Fractal from './src/fractal.js';
+
+Fractal.configure({ apiKey: '...', endpoint: 'https://collector.getfractal.dev/v1/batch' });
+
+Fractal.analytics.track('level_complete', { level: 5 });
+Fractal.errors.captureError(new Error('boom'));
+Fractal.translations.tr('menu.play');
+```
+
+The `analytics` singleton still works exactly as before; this is an additional
+entry point, not a replacement.
+
+## Sample game
+
+`example-game/` is a small clicker that exercises analytics, error capture and
+the queue readout. It shares the LÖVE sample's event vocabulary, so the two
+SDKs stay directly comparable.
+
+```bash
+npx serve .        # then open example-game/index.html
+```
+
+Its logic is deliberately DOM-free (`example-game/game.js`), so the integration
+tests drive the exact same glue the browser uses.
+
+## Tests
+
+```bash
+npm test
+```
+
+48 tests. 14 of them are integration tests that start a real HTTP server and
+assert the actual bytes the SDK puts on the wire — batch shape, `sdk_version`,
+the `/v1/errors` envelope, `AbnormalShutdown` replay, the 402 gate, and ETag
+handling — rather than stubbing `fetch`.
+
+## Prod smoke test
+
+```bash
+FRACTAL_API_KEY=<key> node test_prod.mjs
+```
+
+The key comes from the environment. It is never committed.

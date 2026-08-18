@@ -8,6 +8,10 @@ describe('FractalAnalytics', () => {
   let analytics;
 
   beforeEach(() => {
+    // The SDK persists a session marker and an error queue to localStorage
+    // now, so state must be reset between tests or init() will restore a
+    // previous test's queue and start draining it mid-assertion.
+    localStorage.clear();
     analytics = new FractalAnalytics();
     // Reset fetch mock
     global.fetch = vi.fn().mockResolvedValue({ status: 202 });

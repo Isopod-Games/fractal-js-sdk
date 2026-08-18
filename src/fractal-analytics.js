@@ -31,6 +31,11 @@ const DEFAULT_CONFIG = {
   errorsEndpoint: null // Override for errors endpoint (defaults to main endpoint with /errors)
 };
 
+import { SDK_VERSION, runtime as sdkRuntime } from './version.js';
+import { SessionMarker, buildAbnormalShutdown } from './session-marker.js';
+import { ErrorQueue } from './error-queue.js';
+import { KEYS, readJSON, writeJSON, remove as removeStored } from './storage.js';
+
 export class FractalAnalytics {
   constructor() {
     this.config = null;
@@ -161,6 +166,12 @@ export class FractalAnalytics {
 
     this.initialized = true;
 
+    // Crash-protocol layers 1 to 3. Done after initialized = true so a replayed
+    // error from the previous page can go through the normal capture path.
+    if (this.config.captureErrors) {
+      this._startCrashLayers();
+    }
+
     if (this.debug) {
       console.log('[Fractal] Initialized', {
         playerId: this.playerId,
@@ -263,8 +274,13 @@ export class FractalAnalytics {
       extra: options.extra || {},
       breadcrumbs: [...this.breadcrumbs],
       tags: options.tags || {},
+      runtime: sdkRuntime(),
       timestamp: new Date().toISOString()
     };
+
+    // Layer 3: on disk before the POST, so a tab that dies mid-submission
+    // loses nothing. Cleared only once the collector accepts it.
+    if (this.errorQueue) this.errorQueue.add(event);
 
     this.errorBuffer.push(event);
 
@@ -326,6 +342,19 @@ export class FractalAnalytics {
   _shouldSample(eventType) {
     const rate = this.config.samplingRates[eventType] || 100;
     return this.playerSampleBucket < rate;
+  }
+
+  // Every outbound payload carries sdk_version. CRASH_PROTOCOL.md is explicit
+  // that the key is never omitted — an SDK predating the field sends "".
+  _baseContext() {
+    return {
+      player_id: this.playerId,
+      session_token: this.sessionId,
+      platform: this._getPlatform(),
+      app_version: this.config.appVersion || '',
+      environment: this.config.environment || '',
+      sdk_version: SDK_VERSION
+    };
   }
 
   _getPlatform() {
@@ -477,11 +506,7 @@ export class FractalAnalytics {
 
       const payload = {
         sent_at: new Date().toISOString(),
-        context: {
-          player_id: this.playerId,
-          session_token: this.sessionId,
-          platform: this._getPlatform()
-        },
+        context: this._baseContext(),
         events
       };
 
@@ -580,11 +605,7 @@ export class FractalAnalytics {
     const events = this._peekAll();
     const payload = {
       sent_at: new Date().toISOString(),
-      context: {
-        player_id: this.playerId,
-        session_token: this.sessionId,
-        platform: this._getPlatform()
-      },
+      context: this._baseContext(),
       events
     };
 
@@ -654,6 +675,69 @@ export class FractalAnalytics {
     if (typeof document !== 'undefined' && document.hidden) {
       this._flushBatch();
     }
+  }
+
+  // Brings up the three crash layers described in CRASH_PROTOCOL.md.
+  _startCrashLayers() {
+    this.errorQueue = new ErrorQueue();
+    this.sessionMarker = new SessionMarker({
+      heartbeatMs: this.config.heartbeatMs || 10000
+    });
+
+    // Anything the previous page left behind, read before startNew overwrites
+    // the marker.
+    const previous = this.sessionMarker.loadPrevious();
+    const crashReport = readJSON(KEYS.crashReport);
+
+    this.errorQueue.restore();
+    for (const queued of this.errorQueue.snapshot()) {
+      this.errorBuffer.push(queued);
+    }
+
+    if (crashReport) {
+      // A crash report is richer than the marker, so it wins.
+      this.errorBuffer.push(crashReport);
+      this.errorQueue.add(crashReport);
+      removeStored(KEYS.crashReport);
+    } else if (previous && previous.clean !== true) {
+      const event = buildAbnormalShutdown(previous);
+      this.errorBuffer.push(event);
+      this.errorQueue.add(event);
+    }
+
+    this.sessionMarker.startNew({
+      app_version: this.config.appVersion || '',
+      environment: this.config.environment || '',
+      platform: this._getPlatform()
+    });
+
+    this.sessionMarker.startHeartbeat(() => ({
+      breadcrumbs: this.breadcrumbs,
+      user: this.user || {},
+      tags: this.tags || {}
+    }));
+
+    if (this.errorBuffer.length > 0) {
+      this._flushErrors();
+    }
+  }
+
+  // Layer 1: write the crash synchronously, because the page may be gone
+  // before any network call can complete. The next load replays it.
+  _persistCrashReport(error, options = {}) {
+    const err = error instanceof Error ? error : new Error(String(error));
+    writeJSON(KEYS.crashReport, {
+      error_type: 'UnhandledCrash',
+      message: err.message,
+      stack_trace: err.stack || '',
+      severity: 'fatal',
+      handled: false,
+      breadcrumbs: [...this.breadcrumbs],
+      tags: options.tags || {},
+      runtime: sdkRuntime(),
+      timestamp: new Date().toISOString()
+    });
+    if (this.sessionMarker) this.sessionMarker.markCrashedVia('notification');
   }
 
   _setupErrorCapture() {
@@ -806,7 +890,10 @@ export class FractalAnalytics {
         cpu_model: env.cpu_model,
         cpu_cores: env.cpu_cores,
         gpu_model: env.gpu_model,
-        memory_mb: env.memory_mb
+        memory_mb: env.memory_mb,
+        app_version: this.config.appVersion || '',
+        environment: this.config.environment || '',
+        sdk_version: SDK_VERSION
       },
       errors
     };

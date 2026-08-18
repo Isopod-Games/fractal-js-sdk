@@ -1,6 +1,6 @@
 {
   "name": "@fractal/analytics",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Production-ready analytics SDK for web applications and browser-based games",
   "main": "src/fractal-analytics.js",
   "module": "src/fractal-analytics.js",

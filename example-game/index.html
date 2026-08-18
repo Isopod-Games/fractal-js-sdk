@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fractal SDK — Sample Game</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #16181f; color: #dfe3ea; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 20px; color: #8cb8ff; margin: 0 0 4px; }
+    p.sub { margin: 0 0 24px; color: #8b93a3; }
+    .row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .panel { background: #1e212a; border: 1px solid #2c313d; border-radius: 8px; padding: 16px 18px; flex: 1 1 300px; }
+    .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #8b93a3; margin: 0 0 12px; }
+    button { font: inherit; background: #33415c; color: #eaeefb; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin: 0 6px 6px 0; }
+    button:hover { background: #3f5175; }
+    button.big { display: block; width: 100%; padding: 22px; font-size: 17px; margin-bottom: 12px; }
+    button.danger { background: #5c3333; } button.danger:hover { background: #753f3f; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+    dt { color: #8b93a3; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+    code { background: #2a2f3a; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Fractal SDK — Sample Game</h1>
+  <p class="sub">Exercises analytics, error capture, and translations. Open the console and the network tab to watch it work.</p>
+
+  <div class="row">
+    <div class="panel">
+      <h2>Clicker</h2>
+      <button class="big" id="click">CLICK</button>
+      <dl>
+        <dt>Score</dt><dd id="score">0</dd>
+        <dt>Clicks</dt><dd id="clicks">0</dd>
+        <dt>Click value</dt><dd id="value">1</dd>
+        <dt>Auto clickers</dt><dd id="auto">0</dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <h2>Shop</h2>
+      <button data-buy="auto_clicker">Auto Clicker — 100</button>
+      <button data-buy="better_mouse">Better Mouse — 250</button>
+      <button data-buy="golden_cursor">Golden Cursor — 1000</button>
+      <h2 style="margin-top:16px">Achievements</h2>
+      <div id="achievements">none yet</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:24px">
+    <div class="panel">
+      <h2>SDK</h2>
+      <dl>
+        <dt>Version</dt><dd id="sdkver">-</dd>
+        <dt>Player</dt><dd id="player">-</dd>
+        <dt>Queued events</dt><dd id="queued">0</dd>
+      </dl>
+      <button id="flush" style="margin-top:12px">Flush now</button>
+    </div>
+
+    <div class="panel">
+      <h2>Errors</h2>
+      <p style="margin-top:0;color:#8b93a3">A handled error is captured and sent. An unhandled one is persisted and replayed on the next load.</p>
+      <button class="danger" id="handled">Capture handled error</button>
+      <button class="danger" id="unhandled">Throw unhandled error</button>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  import fractal from '../src/fractal.js';
+  import { GameState, attachAnalytics } from './game.js';
+
+  // Point at a local collector by default so the sample never sends a
+  // stranger's clicks to production.
+  const params = new URLSearchParams(location.search);
+  fractal.configure({
+    apiKey: params.get('key') || 'demo-key',
+    endpoint: params.get('endpoint') || 'http://localhost:8080/v1/batch',
+    debug: true,
+    batchSize: 5,
+    flushIntervalMs: 10000,
+    captureErrors: true
+  });
+
+  const state = new GameState();
+  const game = attachAnalytics(fractal, state);
+  game.viewScreen('clicker');
+
+  const $ = (id) => document.getElementById(id);
+  function render() {
+    $('score').textContent = Math.floor(state.score);
+    $('clicks').textContent = state.clicks;
+    $('value').textContent = state.clickValue;
+    $('auto').textContent = state.autoClickers;
+    $('sdkver').textContent = fractal.version;
+    $('player').textContent = fractal.analytics.getPlayerId();
+    $('queued').textContent = fractal.analytics.getPendingEventCount();
+    const got = Object.keys(state.unlocked);
+    $('achievements').textContent = got.length ? got.join(', ') : 'none yet';
+  }
+
+  $('click').addEventListener('click', () => { game.click(); render(); });
+  document.querySelectorAll('[data-buy]').forEach((b) =>
+    b.addEventListener('click', () => { game.buy(b.dataset.buy); render(); }));
+  $('flush').addEventListener('click', () => { fractal.analytics.flush(); render(); });
+  $('handled').addEventListener('click', () => { game.raiseError(); render(); });
+  $('unhandled').addEventListener('click', () => {
+    // Deliberately not caught: Layer 1 persists it and the next load replays it.
+    setTimeout(() => { throw new Error('unhandled error from the sample game'); }, 0);
+  });
+
+  setInterval(() => { state.update(1); render(); }, 1000);
+  render();
+</script>
+</body>
+</html>
